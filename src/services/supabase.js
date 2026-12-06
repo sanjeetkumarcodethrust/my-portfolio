@@ -33,8 +33,6 @@ export const supabase = hasSupabaseCredentials
     })
   : null;
 
-let projectsPromise = null;
-
 export async function submitContact(payload) {
   if (!supabase) {
     throw new Error('Supabase environment variables are missing.');
@@ -54,56 +52,8 @@ export async function submitContact(payload) {
   }
 }
 
-function patchProjects(data) {
-  return data.map((project) => {
-    if (project.title === 'Myzon - E-commerce App' && project.live_url?.includes('example.com')) {
-      return { ...project, live_url: 'https://myzon-delta.vercel.app/' };
-    }
-    if (project.title?.toLowerCase().includes('haircut') || project.title?.toLowerCase().includes('salon')) {
-      return {
-        ...project,
-        live_url: project.live_url?.includes('example.com') || !project.live_url ? 'https://hairbar.vercel.app/' : project.live_url,
-        github_url: project.github_url?.includes('yourusername') || project.github_url?.includes('url-shortener') || !project.github_url
-          ? 'https://github.com/sanjeetkumarcodethrust/Hair_cut_salon'
-          : project.github_url,
-        category: project.category === 'Backend' ? 'Full Stack' : project.category,
-      };
-    }
-    return project;
-  });
-}
-
 export async function fetchProjects() {
-  if (!supabase) {
-    return fallbackProjects;
-  }
-
-  if (!projectsPromise) {
-    projectsPromise = (async () => {
-      try {
-        const { data, error } = await supabase
-          .from('projects')
-          .select('*')
-          .order('featured_order', { ascending: true, nullsFirst: false });
-
-        if (error) {
-          console.warn('Could not load projects from Supabase. Using fallback projects:', error.message);
-          return fallbackProjects;
-        }
-
-        if (!data?.length) {
-          return fallbackProjects;
-        }
-
-        return patchProjects(data);
-      } catch (err) {
-        console.warn('Could not load projects from Supabase. Using fallback projects:', err.message);
-        return fallbackProjects;
-      }
-    })();
-  }
-
-  return projectsPromise;
+  return fallbackProjects;
 }
 
 export function getResumeUrl() {
